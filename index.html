@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>오늘의 기록</title>
+  <link rel="stylesheet" href="node_modules/@fortawesome/fontawesome-free/css/all.min.css">
+  <style>
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('fonts/Pretendard-Regular.otf') format('opentype');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('fonts/Pretendard-Medium.otf') format('opentype');
+      font-weight: 500;
+    }
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('fonts/Pretendard-Bold.otf') format('opentype');
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('fonts/Pretendard-ExtraBold.otf') format('opentype');
+      font-weight: 800;
+    }
+
+    :root {
+      --accent: #1A98FF;
+      --accent-light: #1a98ffd0;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px 26px 26px 26px;
+      background-color: #ffffff;
+      font-family: 'Pretendard', sans-serif;
+      position: relative;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 19px;
+    }
+
+    .date-box {
+      background: #f3f3f3;
+      border-radius: 24px;
+      padding: 13px 19px;
+      white-space: nowrap;
+    }
+
+    .date-box span:first-child {
+      font-size: 29px;
+      font-weight: 800;
+      color: #202020;
+    }
+
+    .date-box span:last-child {
+      font-size: 29px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .weekdays { display: flex; gap: 0px; }
+
+    .weekdays button {
+      width: 29px;
+      height: 29px;
+      border-radius: 30%;
+      border: none;
+      background: none;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: 'Pretendard', sans-serif;
+      color: #202020;
+      cursor: pointer;
+    }
+
+    .weekdays button.active {
+      background: var(--accent);
+      color: #f2f2f2;
+      border-radius: 50%;
+    }
+
+    .weekdays button.today {
+      color: var(--accent);
+    }
+
+    .weekdays button.today.active {
+      color: #f2f2f2;
+    }
+
+    .top-icons {
+      margin-left: auto;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .top-icons button {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: #afafaf;
+      transition: color 0.2s;
+      padding: 0;
+    }
+
+    .top-icons button:hover { color: var(--accent); }
+
+    .cards {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: #f3f3f3;
+      border-radius: 24px;
+      padding: 16px;
+      transition: opacity 0.2s, transform 0.2s;
+      box-sizing: border-box;
+    }
+
+    .card.pinned {
+      border: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+
+    .card.dragging { opacity: 0.4; }
+    .card.drag-over { transform: scale(1.02); }
+    .card.drag-delete { opacity: 0.4; border: 2px dashed #ff6b6b; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0px;
+    }
+
+    .card-left {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-pin {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--accent);
+      opacity: 0;
+      padding: 0;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      margin-right: 0;
+      width: 0;
+      overflow: hidden;
+    }
+
+    .btn-pin.pinned {
+      opacity: 0.8 !important;
+      width: 13px !important;
+      margin-right: 5px !important;
+      color: var(--accent);
+    }
+
+    .card-header:hover .btn-pin {
+      opacity: 0.8;
+      width: 13px;
+      margin-right: 5px;
+    }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--accent);
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-family: 'Pretendard', sans-serif;
+      outline: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .card-title-input {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: 'Pretendard', sans-serif;
+      border: none;
+      border-bottom: 2px solid var(--accent);
+      background: transparent;
+      outline: none;
+      max-width: 70%;
+    }
+
+    .btn-add {
+      background: none;
+      border: none;
+      font-size: 26px;
+      cursor: pointer;
+      color: #646464;
+      font-family: 'Pretendard', sans-serif;
+      flex-shrink: 0;
+    }
+
+    .entry {
+      display: flex;
+      align-items: flex-start;
+      padding: 6px 0;
+      border-bottom: 1px solid #e0e0e0;
+      font-family: 'Pretendard', sans-serif;
+    }
+
+    .btn-check {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 11px;
+      color: #afafaf;
+      opacity: 0;
+      padding: 0;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      margin-right: 0px;
+      width: 0;
+      margin-top: 3px;
+    }
+
+    .entry-content {
+      width: 55%;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'Pretendard', sans-serif;
+      color: #202020;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      word-break: break-all;
+      white-space: pre-wrap;
+      transition: width 0.2s;
+      flex-shrink: 0;
+    }
+
+    .entry-content.checked { text-decoration: line-through; color: #afafaf; }
+
+    .entry-right {
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      width: 45%;
+      flex-shrink: 0;
+    }
+
+    .entry-memo {
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'Pretendard', sans-serif;
+      color: #8c8c8c;
+      text-align: right;
+      word-break: break-all;
+      width: 100%;
+    }
+
+    .entry-memo.checked { text-decoration: line-through; color: #d0d0d0; }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 11px;
+      color: #afafaf;
+      opacity: 0;
+      padding: 0;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      margin-top: 3px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid #e0e0e0;
+      margin-top: 3px;
+    }
+
+    .input-content {
+      flex: 1;
+      padding: 6px 0;
+      border: none;
+      border-right: 1px solid #e0e0e0;
+      background: transparent;
+      font-size: 11px;
+      font-family: 'Pretendard', sans-serif;
+      color: #202020;
+      outline: none;
+    }
+
+    .input-memo {
+      width: 96px;
+      padding: 6px 0 6px 10px;
+      border: none;
+      background: transparent;
+      font-size: 11px;
+      font-family: 'Pretendard', sans-serif;
+      color: #8e8e93;
+      outline: none;
+    }
+
+    ::placeholder { color: #c7c7cc; }
+
+    .theme-panel {
+      position: absolute;
+      top: 64px;
+      right: 19px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+      display: none;
+      z-index: 200;
+      width: 176px;
+    }
+
+    .theme-panel.open { display: block; }
+
+    .theme-panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #202020;
+      margin-bottom: 11px;
+    }
+
+    .color-options { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .color-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .color-dot:hover { transform: scale(1.15); }
+    .color-dot.selected { border-color: #202020; }
+
+    .custom-color-wrap {
+      margin-top: 11px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      color: #8c8c8c;
+    }
+
+    .custom-color-wrap input[type=color] {
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      padding: 0;
+      background: none;
+    }
+
+    .custom-color-wrap input[type=color]::-webkit-color-swatch-wrapper {
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    .custom-color-wrap input[type=color]::-webkit-color-swatch {
+      border: none;
+      border-radius: 50%;
+    }
+
+    .delete-zone {
+      position: fixed;
+      bottom: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff0f0;
+      border: 2px dashed #ff6b6b;
+      border-radius: 16px;
+      padding: 13px 32px;
+      opacity: 0;
+      pointer-events: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: #ff6b6b;
+      font-family: 'Pretendard', sans-serif;
+      z-index: 200;
+      transition: all 0.3s;
+    }
+
+    .delete-zone.active { background: #ff6b6b; color: #fff; }
+    .delete-zone.visible { display: flex; opacity: 1; pointer-events: auto; bottom: 32px; }
+
+    @media (max-width: 440px) {
+      body { padding: 72px 16px 16px 16px; }
+      .cards { flex-direction: column; }
+      .card { width: 100%; min-width: 100%; }
+      .date-box { padding: 10px 16px; }
+      .date-box span:first-child,
+      .date-box span:last-child { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="theme-panel" id="theme-panel">
+    <div class="theme-panel-title">테마 컬러</div>
+    <div class="color-options">
+      <div class="color-dot selected" style="background:#1A98FF" onclick="setColor('#1A98FF', this)"></div>
+      <div class="color-dot" style="background:#FF6B6B" onclick="setColor('#FF6B6B', this)"></div>
+      <div class="color-dot" style="background:#FF9F43" onclick="setColor('#FF9F43', this)"></div>
+      <div class="color-dot" style="background:#F9CA24" onclick="setColor('#F9CA24', this)"></div>
+      <div class="color-dot" style="background:#6AB04C" onclick="setColor('#6AB04C', this)"></div>
+      <div class="color-dot" style="background:#26de81" onclick="setColor('#26de81', this)"></div>
+      <div class="color-dot" style="background:#A29BFE" onclick="setColor('#A29BFE', this)"></div>
+      <div class="color-dot" style="background:#FD79A8" onclick="setColor('#FD79A8', this)"></div>
+      <div class="color-dot" style="background:#636e72" onclick="setColor('#636e72', this)"></div>
+      <div class="color-dot" style="background:#202020" onclick="setColor('#202020', this)"></div>
+    </div>
+    <div class="custom-color-wrap">
+      <input type="color" id="custom-color" value="#1A98FF" oninput="setColor(this.value, null)">
+      <span>직접 선택</span>
+    </div>
+  </div>
+
+  <div class="top">
+    <div class="date-box">
+      <span id="month"></span>월&nbsp;
+      <span id="day"></span>일
+    </div>
+    <div class="weekdays">
+      <button>일</button>
+      <button>월</button>
+      <button>화</button>
+      <button>수</button>
+      <button>목</button>
+      <button>금</button>
+      <button>토</button>
+    </div>
+    <div class="top-icons">
+      <button onclick="addCategory()" title="카테고리 추가"><i class="fa-solid fa-plus"></i></button>
+      <button onclick="toggleTheme()" title="테마 컬러"><i class="fa-solid fa-palette"></i></button>
+    </div>
+  </div>
+
+  <div class="cards" id="cards-container">
+    <div class="card" id="card-meal" draggable="true">
+      <div class="card-header">
+        <div class="card-left">
+          <button class="btn-pin" onclick="togglePin('card-meal', this)"><i class="fa-solid fa-thumbtack"></i></button>
+          <span class="card-title" onclick="editTitle(this)">식단</span>
+        </div>
+        <button class="btn-add" onclick="openInput('meal')">+</button>
+      </div>
+    </div>
+
+    <div class="card" id="card-todo" draggable="true">
+      <div class="card-header">
+        <div class="card-left">
+          <button class="btn-pin" onclick="togglePin('card-todo', this)"><i class="fa-solid fa-thumbtack"></i></button>
+          <span class="card-title" onclick="editTitle(this)">To-do List</span>
+        </div>
+        <button class="btn-add" onclick="openInput('todo')">+</button>
+      </div>
+    </div>
+
+    <div class="card" id="card-exercise" draggable="true">
+      <div class="card-header">
+        <div class="card-left">
+          <button class="btn-pin" onclick="togglePin('card-exercise', this)"><i class="fa-solid fa-thumbtack"></i></button>
+          <span class="card-title" onclick="editTitle(this)">운동</span>
+        </div>
+        <button class="btn-add" onclick="openInput('exercise')">+</button>
+      </div>
+    </div>
+
+    <div class="card" id="card-etc" draggable="true">
+      <div class="card-header">
+        <div class="card-left">
+          <button class="btn-pin" onclick="togglePin('card-etc', this)"><i class="fa-solid fa-thumbtack"></i></button>
+          <span class="card-title" onclick="editTitle(this)">기타</span>
+        </div>
+        <button class="btn-add" onclick="openInput('etc')">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="delete-zone" id="delete-zone">
+    <i class="fa-solid fa-trash-can"></i>
+    카테고리 삭제
+  </div>
+
+  <script>
+   const now = new Date();
+    document.getElementById('month').textContent = now.getMonth() + 1;
+    document.getElementById('day').textContent = now.getDate();
+
+    const todayDay = now.getDay();
+    const btnOrder = [0, 1, 2, 3, 4, 5, 6];
+    document.querySelectorAll('.weekdays button')[btnOrder.indexOf(todayDay)].classList.add('active');
+    document.querySelectorAll('.weekdays button')[btnOrder.indexOf(todayDay)].classList.add('today');
+
+    const placeholders = {
+      meal:     ['어떤 음식을 먹었나요?', '메모?'],
+      todo:     ['할 일을 입력하세요',   '메모'],
+      exercise: ['어떤 운동을 했나요?',  '메모'],
+      etc:      ['내용을 입력하세요',    '메모']
+    };
+
+    const checkableCategories = ['meal', 'todo', 'exercise', 'etc'];
+    let currentDate = new Date();
+    let categoryCounter = 0;
+
+    function setColor(hex, dotEl) {
+      document.documentElement.style.setProperty('--accent', hex);
+      document.documentElement.style.setProperty('--accent-light', hex + 'd0');
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+      if (dotEl) dotEl.classList.add('selected');
+      localStorage.setItem('themeColor', hex);
+    }
+
+    function toggleTheme() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+
+    const savedColor = localStorage.getItem('themeColor');
+    if (savedColor) {
+      setColor(savedColor, null);
+      document.getElementById('custom-color').value = savedColor;
+      document.querySelectorAll('.color-dot').forEach(d => {
+        if (d.style.background === savedColor) d.classList.add('selected');
+      });
+    }
+
+    function togglePin(cardId, btn) {
+      const card = document.getElementById(cardId);
+      const container = document.getElementById('cards-container');
+      const isPinned = card.classList.contains('pinned');
+
+      if (!isPinned) {
+        const pinnedCards = Array.from(document.querySelectorAll('.card.pinned'));
+        if (pinnedCards.length >= 4) {
+          alert('최대 4개까지 고정할 수 있어요!');
+          return;
+        }
+        card.classList.add('pinned');
+        card.draggable = false;
+        btn.classList.add('pinned');
+
+        const updatedPinned = Array.from(document.querySelectorAll('.card.pinned'));
+        const lastPinned = updatedPinned[updatedPinned.length - 2];
+        if (lastPinned) {
+          container.insertBefore(card, lastPinned.nextSibling);
+        } else {
+          container.insertBefore(card, container.firstChild);
+        }
+      } else {
+        card.classList.remove('pinned');
+        card.draggable = true;
+        btn.classList.remove('pinned');
+
+        const remainingPinned = Array.from(document.querySelectorAll('.card.pinned'));
+        if (remainingPinned.length > 0) {
+          const lastPinned = remainingPinned[remainingPinned.length - 1];
+          container.insertBefore(card, lastPinned.nextSibling);
+        } else {
+          container.insertBefore(card, container.firstChild);
+        }
+      }
+
+      saveCardOrder();
+      savePinned();
+    }
+
+    function savePinned() {
+      const pinned = Array.from(document.querySelectorAll('.card.pinned')).map(c => c.id);
+      localStorage.setItem('pinnedCards', JSON.stringify(pinned));
+    }
+
+    function loadPinned() {
+      const saved = localStorage.getItem('pinnedCards');
+      if (!saved) return;
+      const pinned = JSON.parse(saved);
+      pinned.forEach(id => {
+        const card = document.getElementById(id);
+        if (card) {
+          card.classList.add('pinned');
+          card.draggable = false;
+          const btn = card.querySelector('.btn-pin');
+          if (btn) btn.classList.add('pinned');
+        }
+      });
+    }
+
+    function editTitle(span) {
+      const currentName = span.textContent;
+      const input = document.createElement('input');
+      input.className = 'card-title-input';
+      input.value = currentName;
+      input.maxLength = 30;
+      span.parentNode.replaceChild(input, span);
+      input.focus();
+      input.select();
+
+      function saveTitle() {
+        const newName = input.value.trim() || currentName;
+        const newSpan = document.createElement('span');
+        newSpan.className = 'card-title';
+        newSpan.textContent = newName;
+        newSpan.onclick = function() { editTitle(newSpan); };
+        input.parentNode.replaceChild(newSpan, input);
+        saveTitles();
+      }
+
+      input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); saveTitle(); }
+        if (e.key === 'Escape') {
+          const newSpan = document.createElement('span');
+          newSpan.className = 'card-title';
+          newSpan.textContent = currentName;
+          newSpan.onclick = function() { editTitle(newSpan); };
+          input.parentNode.replaceChild(newSpan, input);
+        }
+      });
+
+      input.addEventListener('blur', saveTitle);
+    }
+
+    function saveTitles() {
+      const titles = {};
+      document.querySelectorAll('.card').forEach(card => {
+        const titleEl = card.querySelector('.card-title');
+        if (titleEl) titles[card.id] = titleEl.textContent;
+      });
+      localStorage.setItem('cardTitles', JSON.stringify(titles));
+    }
+
+    function loadTitles() {
+      const saved = localStorage.getItem('cardTitles');
+      if (!saved) return;
+      const titles = JSON.parse(saved);
+      Object.keys(titles).forEach(cardId => {
+        const card = document.getElementById(cardId);
+        if (card) {
+          const titleEl = card.querySelector('.card-title');
+          if (titleEl) titleEl.textContent = titles[cardId];
+        }
+      });
+    }
+
+    function addCategory() {
+      const currentCount = document.querySelectorAll('.card').length;
+      if (currentCount >= 30) {
+        alert('카테고리는 최대 30개까지 만들 수 있어요!');
+        return;
+      }
+      categoryCounter++;
+
+      const catId = 'card-custom-' + categoryCounter;
+      const catName = 'New';
+
+      placeholders[catId.replace('card-', '')] = ['내용을 입력하세요', '메모'];
+      checkableCategories.push(catId.replace('card-', ''));
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.id = catId;
+      card.draggable = true;
+      card.innerHTML = `
+        <div class="card-header">
+          <div class="card-left">
+            <button class="btn-pin" onclick="togglePin('${catId}', this)"><i class="fa-solid fa-thumbtack"></i></button>
+            <span class="card-title" onclick="editTitle(this)">${catName}</span>
+          </div>
+          <button class="btn-add" onclick="openInput('${catId.replace('card-', '')}')">+</button>
+        </div>
+      `;
+
+      document.getElementById('cards-container').appendChild(card);
+      setupDrag(card);
+      saveCardOrder();
+      adjustCards();
+    }
+
+    function adjustCards() {
+      const container = document.getElementById('cards-container');
+      const containerWidth = container.offsetWidth;
+      const gap = 24;
+
+      const cols = containerWidth < 520 ? 1
+                 : containerWidth < 800 ? 2
+                 : containerWidth < 1080 ? 3
+                 : 4;
+
+      const cardWidth = (containerWidth - gap * (cols - 1)) / cols;
+
+      document.querySelectorAll('.card').forEach(card => {
+        card.style.width = cardWidth + 'px';
+        card.style.flex = `0 0 ${cardWidth}px`;
+      });
+    }
+
+    let dragCard = null;
+    const deleteZone = document.getElementById('delete-zone');
+
+    function setupDrag(card) {
+      card.addEventListener('dragstart', function(e) {
+        if (e.target.closest('.card-header') || e.target.closest('.entry') || e.target.closest('.input-row')) {
+          e.preventDefault();
+          return;
+        }
+        dragCard = card;
+        setTimeout(() => card.classList.add('dragging'), 0);
+        deleteZone.classList.add('visible');
+      });
+
+      card.addEventListener('dragend', function() {
+        card.classList.remove('dragging');
+        card.classList.remove('drag-delete');
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('drag-over'));
+        deleteZone.classList.remove('visible');
+        deleteZone.classList.remove('active');
+        saveCardOrder();
+        dragCard = null;
+      });
+
+      card.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        if (dragCard && dragCard !== card) {
+          if (card.classList.contains('pinned') || dragCard.classList.contains('pinned')) return;
+          card.classList.add('drag-over');
+          const container = document.getElementById('cards-container');
+          const cards = Array.from(container.querySelectorAll('.card'));
+          const dragIdx = cards.indexOf(dragCard);
+          const overIdx = cards.indexOf(card);
+          if (dragIdx < overIdx) {
+            container.insertBefore(dragCard, card.nextSibling);
+          } else {
+            container.insertBefore(dragCard, card);
+          }
+        }
+      });
+
+      card.addEventListener('dragleave', function() {
+        card.classList.remove('drag-over');
+      });
+
+      card.addEventListener('drop', function(e) {
+        e.preventDefault();
+        card.classList.remove('drag-over');
+      });
+    }
+
+    deleteZone.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      deleteZone.classList.add('active');
+      if (dragCard) dragCard.classList.add('drag-delete');
+    });
+
+    deleteZone.addEventListener('dragleave', function() {
+      deleteZone.classList.remove('active');
+      if (dragCard) dragCard.classList.remove('drag-delete');
+    });
+
+    deleteZone.addEventListener('drop', function(e) {
+      e.preventDefault();
+      if (dragCard) {
+        const cat = dragCard.id.replace('card-', '');
+        Object.keys(localStorage).forEach(key => {
+          if (key.match(/^\d{4}-\d{2}-\d{2}$/)) {
+            const data = JSON.parse(localStorage.getItem(key));
+            if (data[cat]) {
+              delete data[cat];
+              localStorage.setItem(key, JSON.stringify(data));
+            }
+          }
+        });
+        dragCard.remove();
+        saveCardOrder();
+      }
+      deleteZone.classList.remove('visible');
+      deleteZone.classList.remove('active');
+      dragCard = null;
+    });
+
+    document.querySelectorAll('.card').forEach(card => setupDrag(card));
+
+    function saveCardOrder() {
+      const order = Array.from(document.querySelectorAll('.card')).map(c => c.id);
+      localStorage.setItem('cardOrder', JSON.stringify(order));
+    }
+
+    function loadCardOrder() {
+      const saved = localStorage.getItem('cardOrder');
+      const container = document.getElementById('cards-container');
+      
+      if (!saved) return;
+      
+      const order = JSON.parse(saved);
+      
+      // 저장된 순서에 없는 기본 카드는 숨기기
+      document.querySelectorAll('.card').forEach(card => {
+        if (!order.includes(card.id)) {
+          card.remove();
+        }
+      });
+      
+      // 저장된 순서대로 재배열
+      order.forEach(id => {
+        const card = document.getElementById(id);
+        if (card) container.appendChild(card);
+      });
+    }
+    
+    function getDateKey(date) {
+      return date.toISOString().slice(0, 10);
+    }
+
+    function saveData() {
+      const cards = document.querySelectorAll('.card');
+      const data = {};
+      cards.forEach(card => {
+        const cat = card.id.replace('card-', '');
+        const entries = card.querySelectorAll('.entry');
+        data[cat] = Array.from(entries).map(e => ({
+          content: e.querySelector('.entry-content').textContent,
+          memo: e.querySelector('.entry-memo').textContent,
+          checked: e.querySelector('.entry-content').classList.contains('checked')
+        }));
+      });
+      localStorage.setItem(getDateKey(currentDate), JSON.stringify(data));
+    }
+
+    function loadData(date) {
+      document.querySelectorAll('.card').forEach(card => {
+        card.querySelectorAll('.entry').forEach(e => e.remove());
+      });
+
+      const saved = localStorage.getItem(getDateKey(date));
+      if (!saved) return;
+      const data = JSON.parse(saved);
+      Object.keys(data).forEach(cat => {
+        const card = document.getElementById('card-' + cat);
+        if (card && data[cat]) {
+          data[cat].forEach(item => {
+            const entry = makeEntry(cat, item.content, item.memo, item.checked);
+            card.appendChild(entry);
+          });
+        }
+      });
+      adjustCards();
+    }
+
+    const weekdayBtns = document.querySelectorAll('.weekdays button');
+    const dayOffsets = { '일': 0, '월': 1, '화': 2, '수': 3, '목': 4, '금': 5, '토': 6 };
+
+    weekdayBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const dayName = btn.textContent;
+        const today = new Date();
+        const todayDay = today.getDay();
+        const targetDay = dayOffsets[dayName];
+
+        let diff = targetDay - todayDay;
+
+        const targetDate = new Date(today);
+        targetDate.setDate(today.getDate() + diff);
+        currentDate = targetDate;
+
+        document.getElementById('month').textContent = targetDate.getMonth() + 1;
+        document.getElementById('day').textContent = targetDate.getDate();
+
+        weekdayBtns.forEach(b => {
+          b.classList.remove('active');
+          b.classList.remove('today');
+        });
+        btn.classList.add('active');
+        weekdayBtns[btnOrder.indexOf(todayDay)].classList.add('today');
+        loadData(targetDate);
+      });
+    });
+
+    function cancelInput() {
+      document.querySelectorAll('.input-row').forEach(row => {
+        if (row._originalEntry) {
+          row.parentNode.replaceChild(row._originalEntry, row);
+        } else {
+          row.remove();
+        }
+      });
+    }
+
+    function openInput(category, existingEntry, existingContent, existingMemo) {
+      const card = document.getElementById('card-' + category);
+      if (!existingEntry && card.querySelector('.input-row')) return;
+
+      const ph = placeholders[category] || ['내용을 입력하세요', '메모'];
+
+      const row = document.createElement('div');
+      row.className = 'input-row';
+      row.innerHTML = `
+        <input class="input-content" type="text" placeholder="${ph[0]}" value="${existingContent || ''}" maxlength="50" />
+        <input class="input-memo" type="text" placeholder="${ph[1]}" value="${existingMemo || ''}" maxlength="100" />
+      `;
+
+      if (existingEntry) {
+        row._originalEntry = existingEntry;
+        card.replaceChild(row, existingEntry);
+      } else {
+        card.appendChild(row);
+      }
+
+      const contentEl = row.querySelector('.input-content');
+      const memoEl    = row.querySelector('.input-memo');
+      contentEl.focus();
+
+      contentEl.addEventListener('keydown', function(e) {
+        if (e.key === 'Tab') { e.preventDefault(); memoEl.focus(); }
+        if (e.key === 'Enter') { e.preventDefault(); register(); }
+      });
+      memoEl.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); register(); }
+      });
+
+      function register() {
+        const content = contentEl.value.trim();
+        if (!content) return;
+        const memo = memoEl.value.trim();
+        const entry = makeEntry(category, content, memo, false);
+        card.replaceChild(entry, row);
+        saveData();
+        openInput(category);
+      }
+    }
+
+    function makeEntry(category, content, memo, checked) {
+      const entry = document.createElement('div');
+      entry.className = 'entry';
+      const hasCheck = checkableCategories.includes(category);
+
+      entry.innerHTML = `
+        ${hasCheck ? `<button class="btn-check"><i class="fa-solid fa-circle-check"></i></button>` : ''}
+        <span class="entry-content${checked ? ' checked' : ''}">${content}</span>
+        <div class="entry-right">
+          <span class="entry-memo${checked ? ' checked' : ''}">${memo}</span>
+          <button class="btn-delete"><i class="fa-solid fa-trash-can"></i></button>
+        </div>
+      `;
+
+      if (hasCheck) {
+        entry.querySelector('.btn-check').addEventListener('click', function(e) {
+          e.stopPropagation();
+          entry.querySelector('.entry-content').classList.toggle('checked');
+          entry.querySelector('.entry-memo').classList.toggle('checked');
+          saveData();
+        });
+      }
+
+      entry.querySelector('.entry-content').addEventListener('click', function(e) {
+        e.stopPropagation();
+        openInput(category, entry, content, memo);
+      });
+
+      entry.querySelector('.btn-delete').addEventListener('click', function(e) {
+        e.stopPropagation();
+        entry.remove();
+        saveData();
+      });
+
+      entry.addEventListener('mousemove', function(e) {
+        const rect = entry.getBoundingClientRect();
+        const midX = rect.left + rect.width / 2;
+        const btnCheck = entry.querySelector('.btn-check');
+        const btnDelete = entry.querySelector('.btn-delete');
+        const contentEl = entry.querySelector('.entry-content');
+
+        if (e.clientX < midX) {
+          if (btnCheck) {
+            btnCheck.style.opacity = '1';
+            btnCheck.style.width = '11px';
+            btnCheck.style.marginRight = '6px';
+            contentEl.style.width = 'calc(55% - 17px)';
+          }
+          btnDelete.style.opacity = '0';
+          btnDelete.style.marginLeft = '0';
+        } else {
+          if (btnCheck) { btnCheck.style.opacity = '0'; btnCheck.style.width = '0'; btnCheck.style.marginRight = '0'; }
+          btnDelete.style.opacity = '1';
+          btnDelete.style.marginLeft = '6px';
+          contentEl.style.width = 'calc(55% - 8px)';
+        }
+      });
+
+      entry.addEventListener('mouseleave', function() {
+        const btnCheck = entry.querySelector('.btn-check');
+        const btnDelete = entry.querySelector('.btn-delete');
+        const contentEl = entry.querySelector('.entry-content');
+        if (btnCheck) { btnCheck.style.opacity = '0'; btnCheck.style.width = '0'; btnCheck.style.marginRight = '0'; }
+        btnDelete.style.opacity = '0';
+        btnDelete.style.marginLeft = '0';
+        contentEl.style.width = '55%';
+      });
+
+      return entry;
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') cancelInput();
+    });
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.theme-panel') && !e.target.closest('.top-icons')) {
+        document.getElementById('theme-panel').classList.remove('open');
+      }
+      if (!e.target.closest('.input-row') && !e.target.closest('.btn-add') && !e.target.closest('.entry') && !e.target.closest('.theme-panel') && !e.target.closest('.top-icons') && !e.target.closest('.card-title')) {
+        cancelInput();
+      }
+    });
+
+    loadCardOrder();
+    saveCardOrder();
+    loadTitles();
+    loadPinned();
+    loadData(currentDate);
+
+    adjustCards();
+    window.addEventListener('resize', adjustCards);
+  </script>
+
+</body>
+</html>
